@@ -1,4 +1,5 @@
 import QtQuick
+import QtTest
 import org.qbremote
 
 // End-to-end UI check, run with QBREMOTE_SELFTEST=1 against a (mock) server. Prints a result
@@ -18,6 +19,13 @@ Item {
         target: AppController
         function onCallResult(tag, ok, body) { if (tag === "cdLoad" && ok) root.syncBody = body }
     }
+
+    TestCase { id: tc; when: false; visible: false }
+    function clickRow(r, mods) {
+        var tv = transfers.table.view
+        tc.mouseClick(tv, 40, transfers.table.rowHeight * r + transfers.table.rowHeight / 2, Qt.LeftButton, mods || Qt.NoModifier)
+    }
+    function nSel() { return transfers.table.selectedRows().length }
 
     function check(cond, msg) { if (!cond) failures.push(msg); console.log((cond ? "ok   " : "FAIL ") + msg) }
     function rows() { return transfers.table.view.rows }
@@ -70,7 +78,12 @@ Item {
         },
         function () {
             // Select the first row and stop it; the server state must follow through sync.
-            transfers.table.selectRow(0)
+            clickRow(2); check(nSel() === 1, "a left click selects one row (got " + nSel() + ")")
+            clickRow(4, Qt.ControlModifier); check(nSel() === 2, "Ctrl+click adds a row (got " + nSel() + ")")
+            clickRow(2, Qt.ControlModifier); check(nSel() === 1, "Ctrl+click toggles a row off (got " + nSel() + ")")
+            clickRow(0); clickRow(3, Qt.ShiftModifier); check(nSel() === 4, "Shift+click selects a range (got " + nSel() + ")")
+            clickRow(0)
+            check(nSel() === 1, "plain click replaces the selection")
             firstHash = transfers.selectedHash()
             check(firstHash.length === 40, "a row can be selected")
             var st = transfers.model.rawAt(0, "state")

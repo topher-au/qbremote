@@ -32,6 +32,11 @@ pub mod qobject {
         fn qbt_grab_window(path: &QString) -> bool;
         fn qbt_attach_model_testers() -> i32;
         fn qbt_install_translator(extra_dir: &QString) -> bool;
+        fn qbt_app_create(args: &Vec<String>);
+        fn qbt_app_set_names(application: &QString, organization: &QString);
+        fn qbt_app_exec() -> i32;
+        fn qbt_app_destroy();
+        fn qbt_app_is_widgets() -> bool;
     }
 
     #[auto_cxx_name]

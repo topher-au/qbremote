@@ -33,6 +33,13 @@ Checked against [PLAN.md](PLAN.md). "Verified" means exercised by a test in this
 
 The real containers found things the mock could not: login answers a plain 401 when the `Host` header does not match the server's own (the "Host header rejected" case; the profile and contract runner now send a matching `Host`); 5.x still sends legacy preference keys (`export_dir`, `export_dir_fin`, `mail_notification_ssl_enabled`, `use_subcategories`); `torrents/properties` also carries `has_metadata`, `popularity`, `progress`, `availability`; several endpoints I had no minimum version for (`setCookies`, `addWebSeeds`, `editWebSeed`, `removeWebSeeds`, `setTags`, `setComment`) do not exist on 2.11.2; the POST-only method list grew over time (e.g. `search/downloadTorrent` accepts GET on 2.11.4); and a `RefCell` double-borrow panic in the UI's sync handler that only occurs when an update needs no recount. All fixed and covered by tests.
 
+## Icons
+
+All of qBittorrent's own icons (`src/icons`, GPLv3+, including the country flags) are bundled unmodified in
+`crates/qbt-qt/icons/` (see its `NOTICE`) and compiled in as Qt resources (`qrc:/icons/...`). They are used for the
+toolbar and menu actions, the sidebar filters, the per-torrent state icon in the name column, the country flags
+in the peers table and the tray icon. Needs Qt's SVG image plugin at run time (bundled by the AppImage script).
+
 ## Known gaps and risks
 
 * The CI workflow has never been executed on GitHub (its Linux steps were run locally one by one), and

@@ -32,6 +32,24 @@ Control {
         tv.selectionModel.clearSelection()
         tv.selectionModel.select(tv.index(row, 0), ItemSelectionModel.Select | ItemSelectionModel.Rows)
     }
+    property int anchorRow: -1
+    function clickRow(row, mods) {
+        var sm = tv.selectionModel
+        var rowSel = ItemSelectionModel.Select | ItemSelectionModel.Rows
+        if (mods & Qt.ShiftModifier && anchorRow >= 0) {
+            sm.clearSelection()
+            var lo = Math.min(anchorRow, row), hi = Math.max(anchorRow, row)
+            for (var r = lo; r <= hi; ++r) sm.select(tv.index(r, 0), rowSel)
+        } else if (mods & Qt.ControlModifier) {
+            sm.select(tv.index(row, 0), ItemSelectionModel.Toggle | ItemSelectionModel.Rows)
+            anchorRow = row
+        } else {
+            sm.clearSelection()
+            sm.select(tv.index(row, 0), rowSel)
+            anchorRow = row
+        }
+        sm.setCurrentIndex(tv.index(row, 0), ItemSelectionModel.NoUpdate)
+    }
     function isRowSelected(row) { return tv.selectionModel.isRowSelected(row, tv.rootIndex) }
     function widthOf(c) {
         if (hiddenColumns.indexOf(c) >= 0) return 0
@@ -197,6 +215,17 @@ Control {
         delegate: appTable.cellDelegate
         ScrollBar.vertical: ScrollBar {}
         ScrollBar.horizontal: ScrollBar {}
+
+        // Left click selects: plain = this row only, Ctrl = toggle, Shift = range from the anchor.
+        TapHandler {
+            acceptedButtons: Qt.LeftButton
+            gesturePolicy: TapHandler.ReleaseWithinBounds
+            onTapped: function (pt, button) {
+                var c = tv.cellAtPosition(pt.position.x, pt.position.y, true)
+                if (c.y < 0) return
+                appTable.clickRow(c.y, point.modifiers)
+            }
+        }
     }
 
     Component {

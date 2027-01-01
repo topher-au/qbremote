@@ -95,7 +95,10 @@ fn ui_scenario_passes_against_mock_server() {
     );
     std::fs::remove_dir_all(&dir).ok();
     assert!(
-        text.contains("SELFTEST RESULT: PASS") && status.success(),
+        text.contains("SELFTEST RESULT: PASS")
+            && status.success()
+            // The tray icon (Qt.labs.platform) is widgets-based and aborts under a QGuiApplication.
+            && text.contains("app-object: QApplication"),
         "UI self-test failed:\n{text}"
     );
 }

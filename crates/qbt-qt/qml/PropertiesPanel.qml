@@ -120,7 +120,7 @@ Item {
 
             // ---------------- Peers
             Item {
-                GenericTable { id: peers; Component.onCompleted: peers.configure("peers", 13) }
+                GenericTable { id: peers; Component.onCompleted: peers.configure("peers", 14) }
                 ColumnLayout {
                     anchors.fill: parent
                     spacing: 0
@@ -143,8 +143,35 @@ Item {
                         sortable: true
                         sortColumn: -1
                         onHeaderSortRequested: function (c, d) { peers.sortBy(c, d); sortColumn = c; sortDescending = d }
-                        headers: [qsTr("IP:port"), qsTr("Client"), qsTr("Connection"), qsTr("Flags"), qsTr("Country"), qsTr("Progress"), qsTr("Down"), qsTr("Up"), qsTr("Downloaded"), qsTr("Uploaded"), qsTr("Relevance"), qsTr("Files"), qsTr("Host")]
-                        widths: [180, 150, 90, 70, 140, 80, 90, 90, 90, 90, 80, 200, 200]
+                        headers: [qsTr("IP:port"), qsTr("Client"), qsTr("Connection"), qsTr("Flags"), qsTr("Country"), qsTr("Progress"), qsTr("Down"), qsTr("Up"), qsTr("Downloaded"), qsTr("Uploaded"), qsTr("Relevance"), qsTr("Files"), qsTr("Host"), ""]
+                        widths: [180, 150, 90, 70, 140, 80, 90, 90, 90, 90, 80, 200, 200, 0]
+                        cellDelegate: Rectangle {
+                            clip: true
+                            required property bool selected
+                            required property int row
+                            required property int column
+                            required property string display
+                            implicitHeight: peerTable.rowHeight
+                            color: selected ? peerTable.palette.highlight : (row % 2 ? peerTable.palette.alternateBase : peerTable.palette.base)
+                            readonly property string cc: column === 4 ? peers.cell(row, 13) : ""
+                            Image {
+                                visible: parent.cc.length === 2
+                                x: 6
+                                anchors.verticalCenter: parent.verticalCenter
+                                source: parent.cc.length === 2 ? "qrc:/icons/flags/" + parent.cc + ".svg" : ""
+                                sourceSize.height: 14
+                                fillMode: Image.PreserveAspectFit
+                                width: 20
+                                height: 14
+                            }
+                            Label {
+                                anchors { fill: parent; leftMargin: parent.cc.length === 2 ? 32 : 6; rightMargin: 6 }
+                                text: display
+                                elide: Text.ElideRight
+                                verticalAlignment: Text.AlignVCenter
+                                color: selected ? peerTable.palette.highlightedText : peerTable.palette.text
+                            }
+                        }
                     }
                 }
             }

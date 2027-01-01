@@ -5,7 +5,7 @@ pub mod model;
 pub mod state;
 pub mod tables;
 
-use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QString, QUrl};
+use cxx_qt_lib::{QQmlApplicationEngine, QString, QUrl};
 
 /// Qt Quick Controls style: the user's override, else the platform's native one
 /// (`org.kde.desktop` on Linux when installed, otherwise `Fusion`).
@@ -65,11 +65,19 @@ fn kde_style_installed() -> bool {
 pub fn run() -> i32 {
     cxx_qt::init_crate!(qbt_qt);
     cxx_qt::init_qml_module!("org.qbremote");
-    let mut app = QGuiApplication::new();
-    if let Some(mut a) = app.as_mut() {
-        a.as_mut().set_application_name(&QString::from("qbremote"));
-        a.as_mut().set_organization_name(&QString::from("qbremote"));
+    let args: Vec<String> = std::env::args().collect();
+    app::qobject::qbt_app_create(&args);
+    if std::env::var_os("QBREMOTE_SELFTEST").is_some() {
+        println!(
+            "app-object: {}",
+            if app::qobject::qbt_app_is_widgets() {
+                "QApplication"
+            } else {
+                "QGuiApplication"
+            }
+        );
     }
+    app::qobject::qbt_app_set_names(&QString::from("qbremote"), &QString::from("qbremote"));
     // Translations are optional: without a catalogue the English source strings are used.
     let dir = std::env::var("QBREMOTE_I18N_DIR").unwrap_or_default();
     app::qobject::qbt_install_translator(&QString::from(dir.as_str()));
@@ -90,7 +98,11 @@ pub fn run() -> i32 {
         e.as_mut()
             .load(&QUrl::from("qrc:/qt/qml/org/qbremote/qml/Main.qml"));
     }
-    app.as_mut().map_or(1, |a| a.exec())
+    let code = app::qobject::qbt_app_exec();
+    // The engine must go before the application object it was created under.
+    drop(engine);
+    app::qobject::qbt_app_destroy();
+    code
 }
 
 #[cfg(test)]

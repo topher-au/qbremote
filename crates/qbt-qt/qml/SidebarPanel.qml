@@ -39,6 +39,23 @@ Pane {
                 function onDataChanged() { item.rev++ }
             }
             readonly property bool isHeader: kind === "header"
+            readonly property string iconName: {
+                switch (kind) {
+                case "status": return ({ all: "filter-all", downloading: "downloading", seeding: "upload",
+                    completed: "checked-completed", stopped: "stopped", running: "torrent-start",
+                    active: "filter-active", inactive: "filter-inactive", stalled: "filter-stalled",
+                    stalled_uploading: "stalledUP", stalled_downloading: "stalledDL",
+                    checking: "force-recheck", moving: "set-location", errored: "error" })[itemKey] || "filter-all"
+                case "category": return "view-categories"
+                case "tag": return "tags"
+                case "tracker":
+                    if (itemKey === "\u0000trackerless") return "trackerless"
+                    if (itemKey === "\u0000error" || itemKey === "\u0000other") return "tracker-error"
+                    if (itemKey === "\u0000warning") return "tracker-warning"
+                    return "trackers"
+                }
+                return "filter-all"
+            }
             width: ListView.view.width
             height: visibleRow ? 26 : 0
             visible: visibleRow
@@ -54,6 +71,13 @@ Pane {
                 Label {
                     visible: item.isHeader
                     text: root.collapsed[item.itemKey] ? "▸" : "▾"
+                }
+                Image {
+                    visible: !item.isHeader
+                    source: item.isHeader ? "" : "qrc:/icons/" + item.iconName + ".svg"
+                    sourceSize: Qt.size(16, 16)
+                    Layout.preferredWidth: 16
+                    Layout.preferredHeight: 16
                 }
                 Label {
                     Layout.fillWidth: true

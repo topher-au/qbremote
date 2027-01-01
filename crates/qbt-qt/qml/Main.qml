@@ -105,25 +105,25 @@ ApplicationWindow {
     TextEdit { id: clip; visible: false }
 
     // ------------------------------------------------------------------ actions
-    Action { id: aAddFile; text: qsTr("Add torrent &file…"); shortcut: "Ctrl+O"; enabled: win.online; onTriggered: addFileDialog.open() }
-    Action { id: aAddLink; text: qsTr("Add torrent &link…"); shortcut: "Ctrl+L"; enabled: win.online; onTriggered: win.openAdd("", "") }
-    Action { id: aStart; text: qsTr("&Start"); shortcut: "Ctrl+S"; enabled: win.online; onTriggered: win.act("start") }
-    Action { id: aStop; text: qsTr("S&top"); shortcut: "Ctrl+P"; enabled: win.online; onTriggered: win.act("stop") }
-    Action { id: aStartAll; text: qsTr("Start a&ll"); shortcut: "Ctrl+Shift+S"; enabled: win.online; onTriggered: win.actAll("start") }
-    Action { id: aStopAll; text: qsTr("Stop al&l"); shortcut: "Ctrl+Shift+P"; enabled: win.online; onTriggered: win.actAll("stop") }
-    Action { id: aPauseSession; text: AppController.sessionPaused ? qsTr("Resume session") : qsTr("Pause session"); enabled: win.online && AppController.supports("transfer", "pauseSession"); onTriggered: AppController.pauseSession(!AppController.sessionPaused) }
-    Action { id: aDelete; text: qsTr("&Delete…"); shortcut: "Del"; enabled: win.online; onTriggered: win.handleDialog("delete") }
-    Action { id: aDeleteFiles; text: qsTr("Delete with files…"); shortcut: "Shift+Del"; enabled: win.online; onTriggered: { deleteDialog.forceFiles = true; win.handleDialog("delete") } }
+    Action { id: aAddFile; icon.source: "qrc:/icons/list-add.svg"; icon.color: "transparent"; text: qsTr("Add torrent &file…"); shortcut: "Ctrl+O"; enabled: win.online; onTriggered: addFileDialog.open() }
+    Action { id: aAddLink; icon.source: "qrc:/icons/insert-link.svg"; icon.color: "transparent"; text: qsTr("Add torrent &link…"); shortcut: "Ctrl+L"; enabled: win.online; onTriggered: win.openAdd("", "") }
+    Action { id: aStart; icon.source: "qrc:/icons/torrent-start.svg"; icon.color: "transparent"; text: qsTr("&Start"); shortcut: "Ctrl+S"; enabled: win.online; onTriggered: win.act("start") }
+    Action { id: aStop; icon.source: "qrc:/icons/torrent-stop.svg"; icon.color: "transparent"; text: qsTr("S&top"); shortcut: "Ctrl+P"; enabled: win.online; onTriggered: win.act("stop") }
+    Action { id: aStartAll; icon.source: "qrc:/icons/torrent-start-forced.svg"; icon.color: "transparent"; text: qsTr("Start a&ll"); shortcut: "Ctrl+Shift+S"; enabled: win.online; onTriggered: win.actAll("start") }
+    Action { id: aStopAll; icon.source: "qrc:/icons/stopped.svg"; icon.color: "transparent"; text: qsTr("Stop al&l"); shortcut: "Ctrl+Shift+P"; enabled: win.online; onTriggered: win.actAll("stop") }
+    Action { id: aPauseSession; icon.source: "qrc:/icons/pause-session.svg"; icon.color: "transparent"; text: AppController.sessionPaused ? qsTr("Resume session") : qsTr("Pause session"); enabled: win.online && AppController.supports("transfer", "pauseSession"); onTriggered: AppController.pauseSession(!AppController.sessionPaused) }
+    Action { id: aDelete; icon.source: "qrc:/icons/list-remove.svg"; icon.color: "transparent"; text: qsTr("&Delete…"); shortcut: "Del"; enabled: win.online; onTriggered: win.handleDialog("delete") }
+    Action { id: aDeleteFiles; icon.source: "qrc:/icons/list-remove.svg"; icon.color: "transparent"; text: qsTr("Delete with files…"); shortcut: "Shift+Del"; enabled: win.online; onTriggered: { deleteDialog.forceFiles = true; win.handleDialog("delete") } }
     Action { id: aSelectAll; text: qsTr("Select &all"); shortcut: StandardKey.SelectAll; onTriggered: { var tv = transfers.table.view; tv.selectionModel.clearSelection(); for (var r = 0; r < tv.rows; ++r) tv.selectionModel.select(tv.index(r, 0), ItemSelectionModel.Select | ItemSelectionModel.Rows) } }
-    Action { id: aOptions; text: qsTr("&Options…"); shortcut: "Alt+O"; enabled: win.online; onTriggered: optionsDialog.open() }
-    Action { id: aQuit; text: qsTr("E&xit"); shortcut: StandardKey.Quit; onTriggered: { AppController.disconnectServer(); Qt.quit() } }
-    Action { id: aTop; text: qsTr("Move to top"); enabled: win.online; onTriggered: win.act("topPrio") }
-    Action { id: aUp; text: qsTr("Move up"); enabled: win.online; onTriggered: win.act("increasePrio") }
-    Action { id: aDown; text: qsTr("Move down"); enabled: win.online; onTriggered: win.act("decreasePrio") }
-    Action { id: aBottom; text: qsTr("Move to bottom"); enabled: win.online; onTriggered: win.act("bottomPrio") }
-    Action { id: aConnect; text: qsTr("Connect / switch server…"); shortcut: "Ctrl+K"; onTriggered: connectDialog.open() }
+    Action { id: aOptions; icon.source: "qrc:/icons/configure.svg"; icon.color: "transparent"; text: qsTr("&Options…"); shortcut: "Alt+O"; enabled: win.online; onTriggered: optionsDialog.open() }
+    Action { id: aQuit; icon.source: "qrc:/icons/application-exit.svg"; icon.color: "transparent"; text: qsTr("E&xit"); shortcut: StandardKey.Quit; onTriggered: { AppController.disconnectServer(); Qt.quit() } }
+    Action { id: aTop; icon.source: "qrc:/icons/go-top.svg"; icon.color: "transparent"; text: qsTr("Move to top"); enabled: win.online; onTriggered: win.act("topPrio") }
+    Action { id: aUp; icon.source: "qrc:/icons/go-up.svg"; icon.color: "transparent"; text: qsTr("Move up"); enabled: win.online; onTriggered: win.act("increasePrio") }
+    Action { id: aDown; icon.source: "qrc:/icons/go-down.svg"; icon.color: "transparent"; text: qsTr("Move down"); enabled: win.online; onTriggered: win.act("decreasePrio") }
+    Action { id: aBottom; icon.source: "qrc:/icons/go-bottom.svg"; icon.color: "transparent"; text: qsTr("Move to bottom"); enabled: win.online; onTriggered: win.act("bottomPrio") }
+    Action { id: aConnect; icon.source: "qrc:/icons/network-connect.svg"; icon.color: "transparent"; text: qsTr("Connect / switch server…"); shortcut: "Ctrl+K"; onTriggered: connectDialog.open() }
     Action { id: aFocusSearch; shortcut: "Ctrl+F"; onTriggered: searchField.forceActiveFocus() }
-    Action { id: aLock; text: qsTr("&Lock UI"); shortcut: "Ctrl+Shift+L"; onTriggered: win.lock() }
+    Action { id: aLock; icon.source: "qrc:/icons/object-locked.svg"; icon.color: "transparent"; text: qsTr("&Lock UI"); shortcut: "Ctrl+Shift+L"; onTriggered: win.lock() }
 
     // ------------------------------------------------------------------ menus
     menuBar: MenuBar {
@@ -188,7 +188,7 @@ ApplicationWindow {
         }
         Menu {
             title: qsTr("&Help")
-            MenuItem { text: qsTr("About…"); onTriggered: aboutDialog.open() }
+            MenuItem { text: qsTr("About…"); icon.source: "qrc:/icons/help-about.svg"; icon.color: "transparent"; onTriggered: aboutDialog.open() }
         }
     }
 
@@ -198,19 +198,19 @@ ApplicationWindow {
         height: visible ? implicitHeight : 0
         RowLayout {
             anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
-            ToolButton { action: aAddFile; display: AbstractButton.TextOnly; icon.name: "document-open" }
-            ToolButton { action: aAddLink; display: AbstractButton.TextOnly }
+            ToolButton { action: aAddFile; display: AbstractButton.IconOnly; ToolTip.visible: hovered; ToolTip.text: text.replace("&", "") }
+            ToolButton { action: aAddLink; display: AbstractButton.IconOnly; ToolTip.visible: hovered; ToolTip.text: text.replace("&", "") }
             ToolSeparator {}
-            ToolButton { action: aStart; display: AbstractButton.TextOnly }
-            ToolButton { action: aStop; display: AbstractButton.TextOnly }
-            ToolButton { text: qsTr("Delete"); enabled: win.online; onClicked: win.handleDialog("delete") }
+            ToolButton { action: aStart; display: AbstractButton.IconOnly; ToolTip.visible: hovered; ToolTip.text: text.replace("&", "") }
+            ToolButton { action: aStop; display: AbstractButton.IconOnly; ToolTip.visible: hovered; ToolTip.text: text.replace("&", "") }
+            ToolButton { text: qsTr("Delete"); display: AbstractButton.IconOnly; icon.source: "qrc:/icons/list-remove.svg"; icon.color: "transparent"; ToolTip.visible: hovered; ToolTip.text: text.replace("&", ""); enabled: win.online; onClicked: win.handleDialog("delete") }
             ToolSeparator {}
-            ToolButton { action: aTop; text: "⇈"; ToolTip.visible: hovered; ToolTip.text: qsTr("Move to top") }
-            ToolButton { action: aUp; text: "↑"; ToolTip.visible: hovered; ToolTip.text: qsTr("Move up") }
-            ToolButton { action: aDown; text: "↓"; ToolTip.visible: hovered; ToolTip.text: qsTr("Move down") }
-            ToolButton { action: aBottom; text: "⇊"; ToolTip.visible: hovered; ToolTip.text: qsTr("Move to bottom") }
+            ToolButton { action: aTop; display: AbstractButton.IconOnly; ToolTip.visible: hovered; ToolTip.text: text.replace("&", "") }
+            ToolButton { action: aUp; display: AbstractButton.IconOnly; ToolTip.visible: hovered; ToolTip.text: text.replace("&", "") }
+            ToolButton { action: aDown; display: AbstractButton.IconOnly; ToolTip.visible: hovered; ToolTip.text: text.replace("&", "") }
+            ToolButton { action: aBottom; display: AbstractButton.IconOnly; ToolTip.visible: hovered; ToolTip.text: text.replace("&", "") }
             ToolSeparator {}
-            ToolButton { action: aOptions; display: AbstractButton.TextOnly }
+            ToolButton { action: aOptions; display: AbstractButton.IconOnly; ToolTip.visible: hovered; ToolTip.text: text.replace("&", "") }
             Item { Layout.fillWidth: true }
             CheckBox { id: regexBox; text: qsTr("Regex"); onToggled: transfers.model.setSearch(searchField.text, checked) }
             TextField {

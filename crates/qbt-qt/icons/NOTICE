@@ -1,0 +1,5 @@
+These icons are taken unmodified from the qBittorrent source tree (src/icons,
+commit e6b69eb). qBittorrent distributes them under the GNU General Public License, version 3 or
+later (see its COPYING file), which is the licence of this project too. The files under flags/ are
+the country flags qBittorrent ships.
+Upstream: https://github.com/qbittorrent/qBittorrent

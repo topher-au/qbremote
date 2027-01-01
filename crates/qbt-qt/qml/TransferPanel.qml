@@ -140,8 +140,43 @@ Item {
                 color: parent.selected ? Qt.rgba(1, 1, 1, 0.35) : "#5aa9e6"
                 opacity: 0.8
             }
+            readonly property bool isName: transfers.columnKey(column) === "name"
+            id: cell
+            property int rev: 0
+            Connections {
+                enabled: cell.isName
+                target: transfers
+                function onDataChanged() { cell.rev++ }
+            }
+            readonly property string stateIcon: {
+                if (!isName) return ""
+                rev
+                var st = transfers.rawAt(row, "state")
+                if (typeof st !== "string") return "queued"
+                if (st === "error" || st === "missingFiles" || st === "unknown") return "error"
+                if (st === "uploading" || st === "forcedUP") return "upload"
+                if (st === "downloading" || st === "forcedDL" || st === "metaDL" || st === "forcedMetaDL") return "downloading"
+                if (st === "stalledUP") return "stalledUP"
+                if (st === "stalledDL" || st === "allocating") return "stalledDL"
+                if (st.indexOf("checking") === 0) return "force-recheck"
+                if (st === "moving") return "set-location"
+                if (st === "queuedUP" || st === "queuedDL") return "queued"
+                if (st === "stoppedUP" || st === "pausedUP") return "checked-completed"
+                if (st === "stoppedDL" || st === "pausedDL") return "stopped"
+                return "queued"
+            }
+            Image {
+                id: stateImg
+                visible: parent.isName
+                x: 6
+                anchors.verticalCenter: parent.verticalCenter
+                source: parent.isName ? "qrc:/icons/" + parent.stateIcon + ".svg" : ""
+                sourceSize: Qt.size(16, 16)
+                width: 16
+                height: 16
+            }
             Label {
-                anchors { fill: parent; leftMargin: 6; rightMargin: 6 }
+                anchors { fill: parent; leftMargin: parent.isName ? 28 : 6; rightMargin: 6 }
                 text: display
                 elide: Text.ElideRight
                 verticalAlignment: Text.AlignVCenter

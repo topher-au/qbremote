@@ -12,7 +12,7 @@ Item {
     Platform.SystemTrayIcon {
         id: tray
         visible: true
-        icon.name: "network-transmit-receive"
+        icon.source: "qrc:/icons/qbittorrent-tray.svg"
         tooltip: "qbremote — ↓ " + AppController.dlSpeed + "  ↑ " + AppController.ulSpeed
         onActivated: function (reason) {
             if (!root.window) return

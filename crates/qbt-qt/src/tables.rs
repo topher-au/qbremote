@@ -186,8 +186,8 @@ pub fn name_lists(store: &MainDataStore, counts: &Counts) -> (Payload, Payload) 
     (c, t)
 }
 
-/// Peers: `ip:port, client, connection, flags, country, progress, dl_speed, up_speed, downloaded, uploaded, relevance, files, host`.
-pub const PEER_COLS: usize = 13;
+/// Peers: `ip:port, client, connection, flags, country, progress, dl_speed, up_speed, downloaded, uploaded, relevance, files, host, country_code`.
+pub const PEER_COLS: usize = 14;
 pub fn peers_row(key: &str, o: &Map<String, Value>) -> Row {
     let g = |k: &str| o.get(k).cloned().unwrap_or(Value::Null);
     let i = |k: &str| o.get(k).and_then(Value::as_i64).unwrap_or(0);
@@ -208,14 +208,7 @@ pub fn peers_row(key: &str, o: &Map<String, Value>) -> Row {
         g("client"),
         g("connection"),
         g("flags"),
-        json!(
-            format!(
-                "{} {}",
-                flag_emoji(o.get("country_code").and_then(Value::as_str).unwrap_or("")),
-                o.get("country").and_then(Value::as_str).unwrap_or("")
-            )
-            .trim()
-        ),
+        g("country"),
         json!(
             o.get("progress")
                 .and_then(Value::as_f64)
@@ -234,18 +227,18 @@ pub fn peers_row(key: &str, o: &Map<String, Value>) -> Row {
         ),
         g("files"),
         g("host_name"),
+        json!(country_code(o)),
     ]
 }
 
-/// Regional-indicator emoji for an ISO country code.
-pub fn flag_emoji(cc: &str) -> String {
-    if cc.len() != 2 || !cc.is_ascii() {
-        return String::new();
+/// Lower-case ISO country code (the name of a bundled flag file), or empty when unknown.
+fn country_code(o: &Map<String, Value>) -> String {
+    let cc = o.get("country_code").and_then(Value::as_str).unwrap_or("");
+    if cc.len() == 2 && cc.is_ascii() {
+        cc.to_ascii_lowercase()
+    } else {
+        String::new()
     }
-    cc.to_ascii_uppercase()
-        .chars()
-        .filter_map(|c| char::from_u32(0x1F1E6 + (c as u32 - 'A' as u32)))
-        .collect()
 }
 
 /// Trackers: `url_or_endpoint, status, tier, peers, seeds, leeches, downloaded, message, next_announce, depth`.
@@ -964,8 +957,13 @@ mod tests {
         let r = peers_row("::1:6881", &o);
         assert_eq!(r.len(), PEER_COLS);
         assert_eq!(r[0], json!("[::1]:6881"));
-        assert_eq!(r[4], json!("🇩🇪 Germany"));
-        assert_eq!(flag_emoji("zz1"), "");
+        assert_eq!(r[4], json!("Germany"));
+        assert_eq!(r[13], json!("de"));
+        let bad = json!({"ip":"1.2.3.4","port":1,"country_code":"zz1"})
+            .as_object()
+            .unwrap()
+            .clone();
+        assert_eq!(peers_row("k", &bad)[13], json!(""));
     }
 
     #[test]
