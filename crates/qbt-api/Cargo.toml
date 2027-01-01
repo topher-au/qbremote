@@ -1,8 +1,11 @@
 [package]
 name = "qbt-api"
+description = "Async client for the qBittorrent Web UI API (v2)"
 edition.workspace = true
+keywords.workspace = true
 license.workspace = true
 publish.workspace = true
+repository.workspace = true
 version.workspace = true
 
 [dependencies]

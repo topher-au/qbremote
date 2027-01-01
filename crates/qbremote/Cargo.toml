@@ -1,14 +1,26 @@
 [package]
 name = "qbremote"
+description = "Native desktop client for a remote qBittorrent Web UI API"
 edition.workspace = true
+keywords.workspace = true
 license.workspace = true
 publish.workspace = true
+repository.workspace = true
 version.workspace = true
 
 [dependencies]
 qbt-qt = { version = "0.1.0", path = "../qbt-qt" }
 
 [features]
-# Development/CI default: enables the UI self-test hooks. Release builds use `--no-default-features`.
-default = ["test-hooks"]
+# UI self-test hooks (links Qt Test). Opt-in for development/CI only: the default build is the
+# release configuration `cargo install` produces, linking only LGPL Qt modules.
 test-hooks = ["qbt-qt/test-hooks"]
+
+# The UI scenario tests drive the binary built with the hooks above.
+[[test]]
+name = "selftest"
+required-features = ["test-hooks"]
+
+[[test]]
+name = "realserver"
+required-features = ["test-hooks"]

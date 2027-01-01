@@ -102,6 +102,8 @@ pub fn run(args: &[String]) -> Result<()> {
             "test",
             "-p",
             "qbremote",
+            "--features",
+            "test-hooks",
             "--test",
             "realserver",
             "--",

@@ -34,8 +34,11 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y mold libgl1-mesa-dev libxkbcommon-dev python3
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo clippy -p qbremote --all-targets --features test-hooks -- -D warnings
       - name: Tests (UI self-test runs headless on the offscreen platform)
-        run: cargo test --workspace
+        run: |
+          cargo test --workspace
+          cargo test -p qbremote --features test-hooks --test selftest
         env:
           QT_QPA_PLATFORM: offscreen
       - name: Endpoint manifest is current and every endpoint has a UI path

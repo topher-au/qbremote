@@ -12,11 +12,25 @@ not been verified yet.
 
 Prerequisites: Rust (stable), Qt 6.8+ development packages (`qmake6` on PATH, or set `QMAKE`), CMake ≥ 3.24,
 a C++ compiler, and on Linux the `mold`, `lld` or `gold` linker (cxx-qt does not link with GNU `ld.bfd`;
-[.cargo/config.toml](.cargo/config.toml) selects mold).
+[.cargo/config.toml](.cargo/config.toml) selects mold for in-repo builds, and `qbt-qt`'s build script selects
+one for `cargo install` builds too).
+
+## Install with Cargo
 
 ```sh
-cargo run -p qbremote                       # development build (includes the UI test hooks)
-cargo build --release -p qbremote --no-default-features    # release build: LGPL Qt modules only
+cargo install qbremote                      # from crates.io
+cargo install --path crates/qbremote        # from a checkout of this repository
+```
+
+That builds the release configuration (no UI test hooks, LGPL Qt modules only) and puts `qbremote` in
+`~/.cargo/bin`. There is no desktop entry or icon with a Cargo install — use the Flatpak/AppImage builds
+under [packaging/](packaging/) for those.
+
+## Build from source
+
+```sh
+cargo run -p qbremote --features test-hooks # development build (includes the UI test hooks)
+cargo build --release -p qbremote           # release build: LGPL Qt modules only
 ```
 
 Run it, press *File → Connect*, and enter the server URL (a reverse-proxy sub-path such as
@@ -36,7 +50,8 @@ Then connect to `http://127.0.0.1:18080/` with API key `test-key`.
 ## Test
 
 ```sh
-cargo test --workspace                      # unit, wiremock, proptest and the headless UI self-test
+cargo test --workspace                      # unit, wiremock and proptest tests
+cargo test -p qbremote --features test-hooks --test selftest    # headless UI self-test
 cargo clippy --workspace --all-targets -- -D warnings
 cargo xtask endpoints --check               # docs/endpoints.toml matches the client's endpoint table
 cargo xtask coverage                        # every endpoint has a typed method and a UI path

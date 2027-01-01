@@ -1,6 +1,52 @@
 use cxx_qt_build::{CxxQtBuilder, QmlModule};
 
+/// cxx-qt does not link with GNU ld.bfd, so on Linux-gnu targets link with mold, lld or gold
+/// when one is on PATH. In this repo .cargo/config.toml already passes -fuse-ld=mold, but a
+/// `cargo install` build (from crates.io or a git checkout) happens outside the repo and never
+/// sees that config, so select the linker here. No-op when RUSTFLAGS already picks a linker.
+fn select_linker() {
+    let target = std::env::var("TARGET").unwrap_or_default();
+    if !target.ends_with("-linux-gnu") {
+        return;
+    }
+    for var in ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS"] {
+        if std::env::var(var).is_ok_and(|v| v.contains("fuse-ld")) {
+            return;
+        }
+    }
+    // (executable on PATH, -fuse-ld= value the GCC driver accepts for it)
+    for (bin, flag) in [
+        ("mold", "mold"),
+        ("ld.lld", "lld"),
+        ("lld", "lld"),
+        ("ld.gold", "gold"),
+        ("gold", "gold"),
+    ] {
+        if on_path(bin) {
+            println!("cargo:rustc-link-arg=-fuse-ld={flag}");
+            return;
+        }
+    }
+    println!(
+        "cargo:warning=qbremote needs a non-BFD linker on Linux: install mold (or lld/gold), \
+         or set RUSTFLAGS='-C link-arg=-fuse-ld=mold'"
+    );
+}
+
+fn on_path(bin: &str) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    let Some(path) = std::env::var_os("PATH") else {
+        return false;
+    };
+    std::env::split_paths(&path).any(|dir| {
+        let p = dir.join(bin);
+        p.metadata()
+            .is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+    })
+}
+
 fn main() {
+    select_linker();
     // Every file in qml/ belongs to the `org.qbremote` module, so adding a component needs no
     // build-script edit. Rebuild when the directory's contents change.
     println!("cargo:rerun-if-changed=qml");

@@ -1,8 +1,11 @@
 [package]
 name = "qbt-sync"
+description = "Incremental rid-based sync state for qBittorrent torrent lists"
 edition.workspace = true
+keywords.workspace = true
 license.workspace = true
 publish.workspace = true
+repository.workspace = true
 version.workspace = true
 
 [dependencies]

@@ -5,5 +5,7 @@ members = ["crates/qbt-api", "crates/qbt-sync", "crates/qbt-core", "crates/qbt-q
 [workspace.package]
 edition = "2024"
 license = "GPL-3.0-or-later"
-publish = false
+publish = true
 version = "0.1.0"
+repository = "https://github.com/topher-au/qbremote"
+keywords = ["qbittorrent", "torrent", "qt"]

@@ -1,8 +1,11 @@
 [package]
 name = "qbt-core"
+description = "Sessions, profiles and secrets for the qbremote qBittorrent client"
 edition.workspace = true
+keywords.workspace = true
 license.workspace = true
 publish.workspace = true
+repository.workspace = true
 version.workspace = true
 
 [dependencies]
